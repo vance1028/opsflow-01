@@ -112,7 +112,9 @@ func (s *Service) PlanRoute(route Route, workOrderIDs []string) ([]PickList, err
 	lists := make([]PickList, 0, len(orders))
 	for _, wo := range orders {
 		extra := MergeLines(wo.Parts)
-		lines := append(base, extra...)
+		lines := make([]model.PartLine, 0, len(base)+len(extra))
+		lines = append(lines, base...)
+		lines = append(lines, extra...)
 		lists = append(lists, PickList{
 			RouteID:     route.ID,
 			WorkOrderID: wo.ID,
