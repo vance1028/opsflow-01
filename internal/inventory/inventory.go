@@ -76,43 +76,34 @@ func MergeLines(lines []model.PartLine) []model.PartLine {
 	return out
 }
 
-// stagingLines returns the shared consumables of a route.
-//
-// The slice is allocated with room for the largest per work order pick list so
-// that building a pick list does not have to grow it again.
-func stagingLines(route Route, maxOrderLines int) []model.PartLine {
-	lines := make([]model.PartLine, 0, len(route.Staging)+maxOrderLines)
-	lines = append(lines, MergeLines(route.Staging)...)
-	return lines
-}
-
 // PlanRoute builds one pick list per work order of the route.
 //
 // Every pick list contains the shared staging lines of the route followed by
 // the merged part lines of that single work order. Pick lists are independent
-// of each other: changing one must never change another.
+// of each other: changing one must never change another, so each list owns a
+// freshly allocated copy of its lines.
 func (s *Service) PlanRoute(route Route, workOrderIDs []string) ([]PickList, error) {
 	if route.Warehouse == "" {
 		return nil, fmt.Errorf("plan route %s: warehouse is required: %w", route.ID, errs.ErrInvalid)
 	}
 	orders := make([]*model.WorkOrder, 0, len(workOrderIDs))
-	maxOrderLines := 0
 	for _, id := range workOrderIDs {
 		wo, err := s.store.WorkOrder(id)
 		if err != nil {
 			return nil, fmt.Errorf("plan route %s: work order %s: %w", route.ID, id, err)
 		}
-		if n := len(MergeLines(wo.Parts)); n > maxOrderLines {
-			maxOrderLines = n
-		}
 		orders = append(orders, wo)
 	}
 
-	base := stagingLines(route, maxOrderLines)
+	// staging is the shared consumable prefix; it is copied into every list's
+	// own backing array, never appended into directly.
+	staging := MergeLines(route.Staging)
 	lists := make([]PickList, 0, len(orders))
 	for _, wo := range orders {
 		extra := MergeLines(wo.Parts)
-		lines := append(base, extra...)
+		lines := make([]model.PartLine, 0, len(staging)+len(extra))
+		lines = append(lines, staging...)
+		lines = append(lines, extra...)
 		lists = append(lists, PickList{
 			RouteID:     route.ID,
 			WorkOrderID: wo.ID,

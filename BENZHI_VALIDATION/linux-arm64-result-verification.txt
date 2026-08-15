@@ -1,0 +1,59 @@
+Go result repository container validation
+task_id: 1
+task_type: bugfix
+platform: linux/arm64
+image: gomark-task-1-arm64:772198ff8544
+started_at: 2026-08-15T08:04:45.517Z
+finished_at: 2026-08-15T08:07:53.778Z
+status: pass
+verification_1: expected_exit=0; actual_exit=0; matched=true; command=go test ./internal/inventory/ -run "TestRoutePickListsAreIndependent|TestRoutePickListsMutationDoesNotLeak|TestRoutePickListsWithoutStagingLines|TestRoutePickListsWithSingleOrder" -count=1 -v
+verification_2: expected_exit=0; actual_exit=0; matched=true; command=go test -buildvcs=false -count=1 ./...
+
+===== command 1 =====
+phase: result_verification
+$ docker run --rm --network none --platform linux/arm64 --mount type=bind,source=D:\gogogo-master\gogogo-master\tmp\task-package-1-509ff8bd-cb16-4c90-a200-6750c073575d\trusted-test.patch,target=/tmp/gomark-trusted-test.patch,readonly -e GOTOOLCHAIN=local -e GOPROXY=off -e GOSUMDB=off gomark-task-1-arm64:772198ff8544 bash -c set -o pipefail
+git apply --check /tmp/gomark-trusted-test.patch >/dev/null || exit 97
+git apply /tmp/gomark-trusted-test.patch >/dev/null || exit 98
+go test ./internal/inventory/ -run "TestRoutePickListsAreIndependent|TestRoutePickListsMutationDoesNotLeak|TestRoutePickListsWithoutStagingLines|TestRoutePickListsWithSingleOrder" -count=1 -v
+cwd: D:\gogogo-master\gogogo-master\tmp\task-package-1-509ff8bd-cb16-4c90-a200-6750c073575d\source
+actual_exit: 0
+--- stdout ---
+=== RUN   TestRoutePickListsAreIndependent
+--- PASS: TestRoutePickListsAreIndependent (0.00s)
+=== RUN   TestRoutePickListsWithSingleOrder
+--- PASS: TestRoutePickListsWithSingleOrder (0.00s)
+=== RUN   TestRoutePickListsWithoutStagingLines
+--- PASS: TestRoutePickListsWithoutStagingLines (0.00s)
+=== RUN   TestRoutePickListsMutationDoesNotLeak
+--- PASS: TestRoutePickListsMutationDoesNotLeak (0.00s)
+PASS
+ok  	opsflow/internal/inventory	0.076s
+
+--- stderr ---
+
+
+===== command 2 =====
+phase: result_verification
+$ docker run --rm --network none --platform linux/arm64 --mount type=bind,source=D:\gogogo-master\gogogo-master\tmp\task-package-1-509ff8bd-cb16-4c90-a200-6750c073575d\trusted-test.patch,target=/tmp/gomark-trusted-test.patch,readonly -e GOTOOLCHAIN=local -e GOPROXY=off -e GOSUMDB=off gomark-task-1-arm64:772198ff8544 bash -c set -o pipefail
+git apply --check /tmp/gomark-trusted-test.patch >/dev/null || exit 97
+git apply /tmp/gomark-trusted-test.patch >/dev/null || exit 98
+go test -buildvcs=false -count=1 ./...
+cwd: D:\gogogo-master\gogogo-master\tmp\task-package-1-509ff8bd-cb16-4c90-a200-6750c073575d\source
+actual_exit: 0
+--- stdout ---
+?   	opsflow/internal/errs	[no test files]
+?   	opsflow/internal/seed	[no test files]
+ok  	opsflow/cmd/opsflow	0.215s
+ok  	opsflow/internal/api	0.298s
+ok  	opsflow/internal/dispatch	0.126s
+ok  	opsflow/internal/exportx	0.163s
+ok  	opsflow/internal/inventory	0.147s
+ok  	opsflow/internal/model	0.122s
+ok  	opsflow/internal/report	0.139s
+ok  	opsflow/internal/runner	0.142s
+ok  	opsflow/internal/sla	0.134s
+ok  	opsflow/internal/store	0.137s
+ok  	opsflow/internal/workorder	0.147s
+
+--- stderr ---
+
